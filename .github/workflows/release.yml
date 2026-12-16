@@ -8,7 +8,7 @@ on:
         default: '49731577172'
   push:
     branches: [main, development/1.1.0]
-    paths: ['.github/workflows/release.yml']
+    paths: ['.github/workflows/release.yml', 'tools/Studio.iss', 'studio.config.json']
 permissions:
   contents: read
   actions: read

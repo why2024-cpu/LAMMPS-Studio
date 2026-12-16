@@ -10,7 +10,7 @@ const english={
  "当前已暂停磨粒，可在材料与填充中将氩离子数设为 0 恢复。":"The abrasive is inactive. Set the Ar ion count to 0 in Materials to restore it.",
  "基底使用 Tersoff，Ar 碰撞使用 ZBL 短程排斥。电荷标记 +1，不模拟电荷交换或电子阻止。仅供试算。":"Tersoff substrate and ZBL repulsion for Ar. Charge +1 is a label. No charge exchange or electronic stopping. Exploratory only.",
  "单离子从束心出发，多离子在束斑内随机布置。预弛豫结束后同步沿 −Z 入射。":"One ion starts at the center. Multiple ions are randomly distributed in the spot. The pulse travels along −Z after relaxation.",
- "正式版内置单进程求解器":"The release includes a serial solver",
+ "氩离子合力":"Net force on Ar ions", "磨粒合力":"Net force on abrasive",
  "使用本机":"Select local",
  "版本可启用多进程":"builds for parallel runs",
  "请输入“删除”确认":"Type DELETE to confirm",

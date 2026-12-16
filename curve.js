@@ -3,7 +3,7 @@ function loadChart(jump){
  bar.insertAdjacentHTML('beforeend','<button id="loadPlot">载荷曲线</button>')
  panel.id='plot';panel.hidden=true
  $('transport').before(panel)
- panel.innerHTML='<div class="row"><select id="axes"><option value="1">时间 / ps</option><option value="2">压入深度 / Å</option><option value="3">划擦距离 / Å</option></select><small>● 法向 Fz　<b style="color:#d45b13">● 切向 −Fx</b>　<span id="yUnit"></span></small><button id="loadCSV">保存 CSV</button></div><canvas id="chart"></canvas><small id="forceReadout"></small>'
+ panel.innerHTML='<div class="row"><select id="axes"><option value="1">时间 / ps</option><option value="2">压入深度 / Å</option><option value="3">划擦距离 / Å</option></select><small><span id="forceGroup"></span>● Fz　<b style="color:#d45b13">● −Fx</b>　<span id="yUnit"></span></small><button id="loadCSV">保存 CSV</button></div><canvas id="chart"></canvas><small id="forceReadout"></small>'
  let cached,points,coords=[]
  function paint(){
   const labels=['时间','压入深度','划擦距离']
@@ -50,7 +50,8 @@ function loadChart(jump){
    const d=await api('loads',{id})
    if(resultFrame?.id!==id||!panel.isConnected)return
    points=d.points;cached=id;panel.hidden=false
-   $('axes').value=d.indent?'2':'1';$('axes').options[2].disabled=d.indent;paint()
+   $('forceGroup').textContent=d.beam?'氩离子合力　':'磨粒合力　'
+   $('axes').value=d.indent?'2':'1';$('axes').options[1].disabled=!!d.beam;$('axes').options[2].disabled=d.indent||d.beam;paint()
   }catch(e){warn(e)}
  }
  $('loadCSV').onclick=()=>api('loads',{id:cached,save:true,units:units.spec}).then(r=>{$('forceReadout').textContent='已保存到任务目录 · '+r.filename}).catch(warn)
