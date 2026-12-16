@@ -1,0 +1,39 @@
+name: Build serial LAMMPS
+on:
+  workflow_dispatch:
+  push:
+    paths: ['.github/workflows/solver.yml']
+permissions:
+  contents: read
+jobs:
+  solver:
+    runs-on: windows-2022
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          repository: lammps/lammps
+          ref: 9792f6a9a32517780a8276c8ab201f17cae37d6b
+          persist-credentials: false
+      - name: Archive corresponding unmodified sources
+        run: git archive --format=zip --prefix=lammps-10Sep2025/ -o LAMMPS-10Sep2025-source.zip HEAD
+      - name: Configure serial Windows build
+        run: cmake -S cmake -B out -A x64 -D BUILD_MPI=OFF -D BUILD_OMP=OFF -D BUILD_SHARED_LIBS=OFF -D PKG_MANYBODY=ON -D PKG_REAXFF=ON -D PKG_QEQ=ON -D PKG_PTM=ON -D PKG_MOLECULE=ON -D PKG_EXTRA-PAIR=ON -D CMAKE_MSVC_RUNTIME_LIBRARY=MultiThreaded -D CMAKE_CXX_FLAGS=/MP4 -D WITH_JPEG=OFF -D WITH_PNG=OFF -D WITH_GZIP=OFF
+      - name: Compile and inspect
+        shell: pwsh
+        run: |
+          cmake --build out --target lmp --config Release --parallel 4
+          if ($LASTEXITCODE) { throw 'Compile failed' }
+          New-Item -ItemType Directory -Path staging/bin
+          $exe=Get-ChildItem out -Recurse -Filter lmp.exe | Select-Object -First 1
+          Copy-Item $exe.FullName staging/bin
+          Copy-Item LICENSE staging/LICENSE.txt
+          Copy-Item (Get-ChildItem -File README* | Select-Object -First 1).FullName staging/README.txt
+          ./staging/bin/lmp.exe -help
+          if ($LASTEXITCODE) { throw 'Solver startup failed' }
+      - uses: actions/upload-artifact@v4
+        with:
+          name: studio-solver
+          path: |
+            staging/
+            LAMMPS-10Sep2025-source.zip
+          compression-level: 1
