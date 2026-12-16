@@ -1,4 +1,4 @@
-# LAMMPS Studio 1.0.0 · 单晶划擦与压痕工作台
+# LAMMPS Studio 1.0.0 · 单晶划擦与压痕工作台，无需写脚本的可视化分子动力学仿真界面
 
 <img src="assets/studio.webp" width="252" alt="LAMMPS Studio">
 
