@@ -64,4 +64,4 @@ body[data-style=dark] #stage:not(.dim) :is(#label,#help,#legend){color:#374c66}
 body[data-style=dark] .notice{background:#4b3420;color:#ffdaa8}
 [hidden]{display:none!important}
 
-.startIllustration{width:100%;max-width:300px;align-self:center;margin:9px auto 25px;border-radius:10px}.startBrand img,header img{border-radius:5px}.welcome h1{margin-top:32px}
+.startIllustration{width:100%;max-width:175px;align-self:center;margin:9px auto 25px;border-radius:10px}.startBrand img,header img{border-radius:5px}.welcome h1{margin-top:32px}

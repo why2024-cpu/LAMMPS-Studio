@@ -26,7 +26,7 @@ function launch(p,mode){
   out.write(chunk);job.log=(job.log+chunk).slice(-4500)
   const rows=(rest+chunk).split('\n');rest=rows.pop()
   for(const line of rows){
-   if(line.includes('ERROR')&&!job.error)job.error=({ERROR_EMPTY_TOOL:'磨粒内没有原子，请调整尺寸和位置',ERROR_EMPTY_LAYER:'分层内原子不足，请增大层厚或调整分层边界',ERROR_INSERT:'分子插入数量不足，请降低分子数或增加空间'})[line.trim()]||line.trim()
+   if(line.includes('ERROR')&&!job.error)job.error=({ERROR_IONS:'氩离子插入不足，请扩大束斑或减少离子数',ERROR_EMPTY_TOOL:'磨粒内没有原子，请调整尺寸和位置',ERROR_EMPTY_LAYER:'分层内原子不足，请增大层厚或调整分层边界',ERROR_INSERT:'分子插入数量不足，请降低分子数或增加空间'})[line.trim()]||line.trim()
    if(line.startsWith('LAYERS '))job.layers=line.trim().split(/\s+/).slice(1).map(Number)
    if(line.trim()==='STAGE RELAX'){
     const file=path.join(cwd,'initial.dump')
@@ -39,7 +39,7 @@ function launch(p,mode){
      }catch{job.isolated=null}
     }
    }
-   if(line.startsWith('STAGE '))job.stage=({RELAX:'弛豫',INDENT:'下压',SCRATCH:'划擦',HOLD:'保深',UNLOAD:'卸载'})[line.trim().split(' ')[1]]
+   if(line.startsWith('STAGE '))job.stage=({BEAM:'离子轰击',RELAX:'弛豫',INDENT:'下压',SCRATCH:'划擦',HOLD:'保深',UNLOAD:'卸载'})[line.trim().split(' ')[1]]
    const row=line.trim().split(/\s+/).map(Number)
    if(row.length===7&&row.every(Number.isFinite)){
     job.step=row[0];job.temp=row[1];job.bathTemp=row[6]

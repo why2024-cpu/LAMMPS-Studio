@@ -1,6 +1,15 @@
 // UI translations use stable control values. Never translate input data, paths or the solver log.
 const english={
- "内置求解器来自程序目录，启动时检查文件完整性。正式版内置单进程求解器。使用本机 MS-MPI 版本可启用多进程。":"Studio verifies the bundled serial solver on startup. Select a local MS-MPI build for parallel execution.",
+ "内置求解器来自程序目录，启动时检查文件完整性。检测到 Microsoft MPI 后自动使用内置并行版，否则使用单进程。":"The bundled engine is verified at startup. Studio automatically selects parallel LAMMPS when Microsoft MPI is available, otherwise serial.",
+ "多进程需要 Microsoft MPI。安装运行库后从托盘退出并重新启动。":"Install Microsoft MPI Runtime, exit Studio from the system tray and restart for parallel execution.",
+ "圆台":"Frustum","上底半径":"Top radius","下底半径":"Bottom radius","圆台高度":"Frustum height",
+ "下底朝向基底，两个半径相等时为圆柱。":"The bottom faces the substrate. Equal radii form a cylinder.",
+ "离子束抛光":"Ion beam polishing","氩离子束":"Argon ion beam","氩离子":"Argon ion","离子轰击":"Ion impact",
+ "设为正整数启用法向单脉冲，替代磨粒。设为 0 恢复机械加工。":"A positive count replaces the abrasive with a single normal-incidence pulse. Enter 0 to restore machining.",
+ "单离子能量":"Energy per ion","轰击步数":"Impact steps","束心":"Beam center","束斑半径":"Spot radius","入射间隙":"Initial clearance",
+ "当前已暂停磨粒，可在材料与填充中将氩离子数设为 0 恢复。":"The abrasive is inactive. Set the Ar ion count to 0 in Materials to restore it.",
+ "基底使用 Tersoff，Ar 碰撞使用 ZBL 短程排斥。电荷标记 +1，不模拟电荷交换或电子阻止。仅供试算。":"Tersoff substrate and ZBL repulsion for Ar. Charge +1 is a label. No charge exchange or electronic stopping. Exploratory only.",
+ "单离子从束心出发，多离子在束斑内随机布置。预弛豫结束后同步沿 −Z 入射。":"One ion starts at the center. Multiple ions are randomly distributed in the spot. The pulse travels along −Z after relaxation.",
  "正式版内置单进程求解器":"The release includes a serial solver",
  "使用本机":"Select local",
  "版本可启用多进程":"builds for parallel runs",

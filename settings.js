@@ -49,7 +49,7 @@ function solverSection(requested){
  '<div id="installed"><div class="row"><b>检测到的本机环境</b><button id="rescan">重新检索</button></div><div id="candidateList"></div>'+
  '<div class="row"><input type="text" id="solverPath" placeholder="安装目录或 lmp.exe 的完整路径"><button id="addPath">添加路径</button></div>'+
  '<p>检索环境变量、PATH 及常用安装目录。仅检测你信任的 LAMMPS 程序。</p></div>'+
- '<p id="packNote">内置求解器来自程序目录，启动时检查文件完整性。正式版内置单进程求解器。使用本机 MS-MPI 版本可启用多进程。 <a href="https://learn.microsoft.com/message-passing-interface/microsoft-mpi" target="_blank" rel="noopener noreferrer">Microsoft MPI ↗</a></p>'+
+ '<p id="packNote">内置求解器来自程序目录，启动时检查文件完整性。检测到 Microsoft MPI 后自动使用内置并行版，否则使用单进程。 <a href="https://learn.microsoft.com/message-passing-interface/microsoft-mpi" target="_blank" rel="noopener noreferrer">Microsoft MPI ↗</a></p>'+
  '<div class="diagnostics"><b id="activeSolver"></b><code id="binaryPath" translate="no"></code><p id="capList"></p><code translate="no" id="mpiPath"></code></div>'+
  '<button class="primary" id="probeSolver">检测并使用</button><p id="probeNote" role="status"></p>'
  $('prefContent').innerHTML=html
@@ -59,7 +59,7 @@ function solverSection(requested){
   $('activeSolver').textContent=info.ready?'当前使用 · '+solverName()+' · '+info.version:'求解器未连接'
   $('binaryPath').textContent=info.lmp
   $('capList').textContent=info.ready?Object.entries(info.features).map(([k,v])=>(v?'✓ ':'× ')+k).join('   '):info.error
-  $('mpiPath').textContent=info.mpi||''
+  $('mpiPath').textContent=info.mpi||info.mpiError||''
  }
  const check=()=>{probe.disabled=!!(busy||startupJob||(mode==='local'?!container.querySelector(':checked'):!info.bundled))}
  const scan=async path=>{

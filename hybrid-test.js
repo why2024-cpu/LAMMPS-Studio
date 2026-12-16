@@ -45,7 +45,10 @@ async function main(){
  }
  await run('bundled','fill')
  const count=await run('bundled')
- if(process.argv.includes('--mpi')&&info.cores>=2)assert.equal(await run('bundled','run',2),count)
+ if(process.argv.includes('--mpi')){
+  assert(info.mpi&&info.cores>=2,'MS-MPI with at least two ranks required')
+  assert.equal(await run('bundled','run',2),count)
+ }
  if(process.argv.includes('--local')){
   const wanted=process.env.STUDIO_LMP
   const local=registered.items.find(r=>wanted&&r.path.toLowerCase()===path.resolve(wanted).toLowerCase())

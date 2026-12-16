@@ -1,4 +1,4 @@
-# LAMMPS Studio 1.0.0 · 单晶划擦与压痕工作台，无需写脚本的可视化分子动力学仿真界面
+# LAMMPS Studio 1.1.0 · 单晶划擦与压痕工作台，无需写脚本的可视化分子动力学仿真界面
 
 <img src="assets/studio.webp" width="252" alt="LAMMPS Studio">
 
@@ -8,12 +8,19 @@
 
 ## Windows quick start
 
-On Windows 10/11 x64, install **LAMMPS-Studio-1.0.0-Setup-x64.exe** or extract the portable ZIP into a writable folder and open **LAMMPS-Studio.exe**. Use Edge or Chrome. Choose **设置 → Language → English**. Both packages include Node.js and a serial LAMMPS build. Select a trusted local MPI build for parallel calculations. Use the tray menu to reopen or exit. The binaries are unsigned. Compare the downloaded file with SHA256SUMS.txt before installation.
+On Windows 10/11 x64, install **LAMMPS-Studio-1.1.0-Setup-x64.exe** or extract the portable ZIP into a writable folder and open **LAMMPS-Studio.exe**. Use Edge or Chrome. Choose **设置 → Language → English**. Both packages include Node.js and serial and MS-MPI LAMMPS builds. Install Microsoft MPI Runtime and restart for parallel calculations. Use the tray menu to reopen or exit. The binaries are unsigned. Compare the downloaded file with SHA256SUMS.txt before installation.
+
+## 1.1.0 模型变化
+
+- 取消原有总体积限制。各边最大输入仍为 2000 Å。大模型应先检查内存、磁盘空间和输出间隔。轨迹分析单帧仍限制为 256 MB。
+- 在几何建模选择圆台，上下半径分别设置，下底朝向基底。轨迹校验取较大半径。上下半径相等生成圆柱。
+- 材料与填充中氩离子数设为正整数，替代机械磨粒。设置单离子能量和轰击步数，在定位页调整束心、间隙及多离子束斑半径。设为零恢复机械加工。采用真空单脉冲，固定电荷标记 +1，沿 −Z 入射。基底使用 Tersoff，Ar 与各元素使用 ZBL 短程排斥，平滑区间 2–3 Å。未包含电荷交换、电子阻止或连续束流，基底高能碰撞和溅射产额未经验证。不要将离子受力解释为机械划擦力。
+- 更换工作区前请保存工程。可设置 STUDIO_SERIAL=1 强制使用内置串行版。
 
 ## 安装和求解器
 
 1. Windows 10/11 x64 用户下载 Setup-x64.exe，安装后从桌面或开始菜单启动。免安装版请完整解压到可写目录，双击 LAMMPS-Studio.exe。需 Edge 或 Chrome。关闭窗口后可从系统托盘重新打开或退出。安装包未签名，建议用 PowerShell 的 Get-FileHash 命令核对 SHA256SUMS.txt。升级前退出程序并备份 projects、runs 和自定义势文件。
-2. 首次启动可新建或打开工程。选内置版即可用单进程 LAMMPS 10 Sep 2025，无需另装 Node、LAMMPS 或 MPI。并行计算请选择带 MPI 的本机求解器及匹配的启动器。源码包需另行准备 Node.js 22+ 和求解器。
+2. 首次启动可新建或打开工程。内置 LAMMPS 10 Sep 2025 串行和 MS-MPI 两种版本。勾选安装器最后一步的 Microsoft MPI Runtime 选项可从微软下载并交互安装，需联网及管理员同意。免安装版可从设置中的链接安装运行库。退出托盘后重新启动，在求解设置中选择进程数。不装 MPI 也可以单进程运行。源码包需另行准备 Node.js 22+ 和求解器。
 3. 点“本机配置”，在检索结果中单选一个可信程序，点“检测并使用”。可手工添加安装目录、bin 目录或 lmp.exe 的绝对路径。检索范围为环境变量、PATH、常见安装目录及各盘的 LAMMPS 目录，不会遍历整块硬盘。版本、常用命令和 MPI 启动器在设置中显示。检测不是对全部输入命令和势函数的验证。
 4. 通过“设置”改变简体中文或 English、深浅主题、视图色彩和网格。项目名、文件路径、输入脚本、日志和 CSV 保持原文。论文图片和视频沿用白底无网格。语言和求解器等偏好保存到当前安装目录的 .studio/settings.json，不随工程转移。
 5. 本机服务默认只监听 127.0.0.1:18762。端口可设为 1024–65535，停止并重启服务后生效。STUDIO_PORT 可临时覆盖端口。更换设置前请结束正在运行的计算，保留工作区未保存内容。无需开放防火墙公网入站端口。

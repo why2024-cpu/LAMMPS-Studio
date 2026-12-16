@@ -48,7 +48,7 @@ const candidates=new Map()
 function register(file){
  const real=canonical(file)
  if(!real||!isFile(real)||!/^([A-Za-z]:[\\/])/.test(real)||!/^lmp(?:[_-][\w.-]+)?\.exe$/i.test(path.basename(real)))return
- if(real.toLowerCase()===bundled.toLowerCase())return
+ if([bundled,parallel].some(f=>real.toLowerCase()===f.toLowerCase()))return
  const id=createHash('sha256').update(real.toLowerCase()).digest('hex').slice(0,24)
  candidates.set(id,{id,path:real})
  return id
@@ -87,12 +87,13 @@ function discover(manual=''){
  }
  return {items:[...candidates.values()],selected}
 }
-const bundleRoot=path.dirname(path.dirname(bundled))
-function checkBundle(){
+const parallel=path.join(__dirname,'runtime/lammps-mpi/bin/lmp.exe')
+function checkBundle(file){
+ const bundleRoot=path.dirname(path.dirname(file))
  const manifest=json(path.join(bundleRoot,'manifest.json'))
- if(!manifest.files?.['lmp.exe']||!isFile(bundled))throw Error('未安装内置求解器，请选择本机配置')
+ if(!manifest.files?.['lmp.exe']||!isFile(file))throw Error('未安装内置求解器，请选择本机配置')
  if(manifest.requiresMSMPI&&!isFile(path.join(process.env.SystemRoot||'C:/Windows','System32/msmpi.dll')))throw Error('内置版本需要 Microsoft MPI 运行库')
- const bin=path.dirname(bundled)
+ const bin=path.dirname(file)
  for(const [name,hash] of Object.entries(manifest.files)){
   if(!/^(lmp\.exe|[\w.+-]+\.dll)$/i.test(name)||!isFile(path.join(bin,name))||sha(path.join(bin,name))!==hash)throw Error('内置求解器文件缺失或校验失败 · '+name)
  }
@@ -109,7 +110,7 @@ function parseHelp(help){
  const version=help.match(/Simulator - ([^\r\n]+)/)?.[1]
  if(!version)throw Error('程序未返回可识别的 LAMMPS 版本')
  const tokens=new Set(help.split(/\s+/))
- const features=Object.fromEntries(['tersoff','ptm/atom','reaxff','qeq/reaxff','reaxff/bonds','stress/atom','zero'].map(n=>[n,tokens.has(n)]))
+ const features=Object.fromEntries(['zbl','tersoff','ptm/atom','reaxff','qeq/reaxff','reaxff/bonds','stress/atom','zero'].map(n=>[n,tokens.has(n)]))
  const mpi=/Microsoft MPI/i.test(help)?msmpi:''
  return {version,features,mpi,cores:mpi?logical:1}
 }
@@ -120,7 +121,16 @@ function publicInfo(){
  versionStudio:config.version,developers:config.developers,preferences:preferences()}
 }
 async function probe(mode,file){
- if(mode==='bundled')checkBundle()
+ if(mode==='bundled'&&file===bundled&&isFile(parallel)&&msmpi&&process.env.STUDIO_SERIAL!=='1'){
+  try{
+   const mpiEngine=await probe('bundled',parallel)
+   if(mpiEngine.mpi)return mpiEngine
+  }catch(error){
+   const serial=await probe('serialFallback',bundled)
+   return {...serial,mode:'bundled',mpiError:error.message}
+  }
+ }
+ if(mode!=='local')checkBundle(file)
  const s={mode,lmp:file,mpi:msmpi}
  let help
  try{
@@ -170,12 +180,14 @@ function requireSolver(names=[],cpu=1){
 }
 function capabilities(script){
  const tokens=new Set(script.split(/\s+/))
- return ['zero','tersoff','ptm/atom','reaxff','qeq/reaxff','reaxff/bonds','stress/atom'].filter(n=>tokens.has(n))
+ return ['zero','zbl','tersoff','ptm/atom','reaxff','qeq/reaxff','reaxff/bonds','stress/atom'].filter(n=>tokens.has(n))
 }
 function cli(){
  if(active.ready)return active
- const file=isFile(bundled)?bundled:process.env.STUDIO_LMP||''
- return {lmp:file,mpi:msmpi,cores:msmpi?logical:1}
+ const useParallel=msmpi&&isFile(parallel)&&process.env.STUDIO_SERIAL!=='1'
+ const file=useParallel?parallel:isFile(bundled)?bundled:process.env.STUDIO_LMP||''
+ const mpi=useParallel||file!==bundled?msmpi:''
+ return {lmp:file,mpi,cores:mpi?logical:1}
 }
 module.exports={port,configure,initialize,discover,select,publicInfo,current,requireSolver,environment,capabilities,parseHelp,cli,logical}
 

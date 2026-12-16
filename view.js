@@ -1,6 +1,6 @@
 const $=id=>document.getElementById(id),canvas=document.querySelector('canvas'),ctx=canvas.getContext('2d')
 let p,cloud,showBox=false,showAtoms=false,angle=.52,elev=.46,zoom=1,panX=0,panY=0,drag
-const colors={B:'#d38b39',N:'#6f55ae',Si:'#5085cb',C:'#243e58',H:'#b0c4de',O:'#da5946'}
+const colors={Ar:'#9a49df',B:'#d38b39',N:'#6f55ae',Si:'#5085cb',C:'#243e58',H:'#b0c4de',O:'#da5946'}
 let resultMode=false,resultFrame=null,display={color:'element',size:1,visible:'all'}
 const layerNames=['环境','固定层','恒温层','牛顿层','磨粒'],layerColors=['#914bcd','#475976','#d58738','#328f9d','#2162cd']
 function draw(output={}){
@@ -14,7 +14,7 @@ function draw(output={}){
   target.width=output.w;target.height=output.h
   ctx.fillStyle='#fff';ctx.fillRect(0,0,output.w,output.h);ctx.scale(output.w/w,output.h/v)
  }else{canvas.width=w*dpr;canvas.height=v*dpr;ctx.scale(dpr,dpr)}
- const {L,W,H,x,y,gap,shape,R,h,base,distance,depth}=model,z=H+gap,Z=z+(shape==='sphere'?2*R:h)
+ const {L,W,H,x,y,gap,shape,R,h,base,distance,depth}=model,z=H+gap,Z=z+(model.argon>0?1:shape==='sphere'?2*R:h)
  const c=Math.cos(angle),s=Math.sin(angle),a=Math.cos(elev),b=Math.sin(elev)
  let domain
  if(showBox){
@@ -64,7 +64,8 @@ function draw(output={}){
    if(kind==='wedge'&&(model.bevel==='left'?u===0:u===L))u+=(model.bevel==='left'?1:-1)*(L-model.topL)*t/H
    return [u,Y+m*r*(round?Math.sin(f):[1,1,-1,-1][i]),t]
   })}
-  const lo=ring(B,kind==='cone'?0:1),hi=ring(T,1)
+  const ratio=kind==='cone'?0:kind==='frustum'?model.bottomRadius/Math.max(model.topRadius,1e-8):1
+  const lo=ring(B,ratio),hi=ring(T,1)
   function face(points,light){
    const points2=points.map(proj)
    ctx.beginPath();points2.forEach(([x,y])=>ctx.lineTo(x,y));ctx.closePath()
@@ -74,7 +75,7 @@ function draw(output={}){
   for(let i=0;i<N;i++){
    let j=(i+1)%N,dx=hi[j][0]-hi[i][0],dy=hi[j][1]-hi[i][1]
    const normal=(dy*s+dx*c)/Math.hypot(dx,dy)
-   if(normal*a>b*(kind==='cone'?l/(T-B):kind==='wedge'?-Math.abs(hi[i][0]-lo[i][0])*Math.abs(dy)/(Math.hypot(dx,dy)*(T-B)):0))face([lo[i],lo[j],hi[j],hi[i]],(isTool?35:41)+17*(dx*c-dy*s)/Math.hypot(dx,dy)+8*normal)
+   if(normal*a>b*(ratio!==1?l*(1-ratio)/(T-B):kind==='wedge'?-Math.abs(hi[i][0]-lo[i][0])*Math.abs(dy)/(Math.hypot(dx,dy)*(T-B)):0))face([lo[i],lo[j],hi[j],hi[i]],(isTool?35:41)+17*(dx*c-dy*s)/Math.hypot(dx,dy)+8*normal)
   }
   if(b>0)face(hi,isTool?67:74)
  }
@@ -143,15 +144,19 @@ function draw(output={}){
   const rad=Math.min(L,W)/2
   const bands=[[0,model.fixed,216,-18],[model.fixed,model.fixed+model.bath,32,6],[model.fixed+model.bath,H,190,0]]
   for(const [bottom,top,hue,shift] of bands)if(top>bottom)body(L/2,W/2,base==='cylinder'?rad:L/2,base==='cylinder'?rad:W/2,bottom,top,base,false,hue,shift)
-  if(shape==='rounded')rounded();else if(shape==='sphere'){
+  if(model.argon>0){
+   if(model.argon>1)body(x,y,model.beamRadius,model.beamRadius,z,z+1,'cylinder',true)
+   arrow(proj([x,y,z]),proj([x,y,H]),colors.Ar,'Ar⁺ × '+model.argon)
+  }else if(shape==='rounded')rounded();else if(shape==='sphere'){
    const [i,j]=proj([x,y,z+R]),r=R*k
    const g=ctx.createRadialGradient(i-r*.38,j-r*.48,0,i,j,r)
    ;['#c2e7ff','#5f9dff','#2365d1','#0c388b','#295ba1'].forEach((col,n)=>g.addColorStop([0,.26,.58,.92,1][n],col))
    ctx.fillStyle=g;ctx.beginPath();ctx.arc(i,j,r,0,7);ctx.fill()
-  }else body(x,y,R,R,z,Z,shape,true)
+  }else if(shape==='frustum')body(x,y,model.topRadius,model.topRadius,z,Z,shape,true)
+  else body(x,y,R,R,z,Z,shape,true)
  }
- if(!resultMode&&model.operation==='indent')arrow(proj([x,y,z]),proj([x,y,H-depth]),'#d45b13',depth+' Å')
- if(!resultMode&&model.operation!=='indent'){
+ if(!resultMode&&!model.argon&&model.operation==='indent')arrow(proj([x,y,z]),proj([x,y,H-depth]),'#d45b13',depth+' Å')
+ if(!resultMode&&!model.argon&&model.operation!=='indent'){
  const A=proj([x,y,H-depth]),B=proj([x+distance,y,H-depth+rise(model)])
  line(proj([x,y,z]),proj([x,y,H-depth]),'#e76f29',1.7,[4,3])
  arrow(A,B,'#d45b13',distance+' Å')

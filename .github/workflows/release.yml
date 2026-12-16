@@ -7,7 +7,7 @@ on:
         required: true
         default: '49731577172'
   push:
-    branches: [main]
+    branches: [main, development/1.1.0]
     paths: ['.github/workflows/release.yml']
 permissions:
   contents: read
@@ -16,7 +16,7 @@ concurrency: windows-release
 jobs:
   windows:
     runs-on: windows-2022
-    if: github.ref == 'refs/heads/main'
+    if: github.ref == 'refs/heads/main' || github.ref == 'refs/heads/development/1.1.0'
     env:
       SOLVER_RUN: ${{ inputs.solver_run || '49731577172' }}
     steps:
@@ -39,12 +39,34 @@ jobs:
           run-id: ${{ env.SOLVER_RUN }}
           github-token: ${{ github.token }}
           path: build/solver
+      - name: Verify pinned parallel solver build
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          $mpi=gh api "repos/$env:GITHUB_REPOSITORY/actions/runs/49744686189" | ConvertFrom-Json
+          if($mpi.path -ne '.github/workflows/mpi.yml' -or $mpi.head_sha -ne 'e6d41391219f2631d96ed13dae1268a90af2e044' -or $mpi.head_repository.full_name -ne $env:GITHUB_REPOSITORY -or $mpi.conclusion -ne 'success'){throw 'Unverified MPI build'}
+      - uses: actions/download-artifact@v4
+        with:
+          name: studio-mpi
+          run-id: '49744686189'
+          github-token: ${{ github.token }}
+          path: build/mpi
+      - uses: mpi4py/setup-mpi@231cbb22b6143150c89040e33af4e08f12ee5481
+        with:
+          mpi: msmpi
       - name: Verify and test bundled engine
         run: |
           node tools/bundle.js (Resolve-Path build/solver/staging).Path
           if ($LASTEXITCODE){throw 'Import failed'}
+          node tools/bundle.js (Resolve-Path build/mpi/staging).Path --mpi
+          if ($LASTEXITCODE){throw 'Parallel import failed'}
+          node model-110-test.js
+          if ($LASTEXITCODE){throw 'Geometry or ion test failed'}
           npm test
           if ($LASTEXITCODE){throw 'Registry tests failed'}
+          node hybrid-test.js --mpi
+          if ($LASTEXITCODE){throw 'MPI test failed'}
+          $env:STUDIO_SERIAL='1'
           node hybrid-test.js
           if ($LASTEXITCODE){throw 'Calculation failed'}
       - name: Build portable archive and test installer
@@ -77,7 +99,7 @@ jobs:
           compression-level: 0
   publish:
     needs: windows
-    if: github.repository == 'why2024-cpu/LAMMPS-Studio' && github.ref == 'refs/heads/main'
+    if: github.event_name == 'workflow_dispatch' && github.repository == 'why2024-cpu/LAMMPS-Studio' && github.ref == 'refs/heads/main'
     permissions:
       contents: write
       actions: read
@@ -95,8 +117,8 @@ jobs:
           set -eu
           cd dist
           sha256sum -c SHA256SUMS.txt
-          gh release create v1.0.0 --repo "$GITHUB_REPOSITORY" --target "$GITHUB_SHA" --title "LAMMPS Studio 1.0.0 · Windows x64" --notes "中文版 / English · xjtuwhy & GPT6.3
+          gh release create v1.1.0 --repo "$GITHUB_REPOSITORY" --target "$GITHUB_SHA" --title "LAMMPS Studio 1.1.0 · Windows x64" --notes "中文版 / English · xjtuwhy & GPT6.3
 
-          Windows 10/11 x64 用户下载 Setup-x64.exe 安装，或解压 Portable-x64.zip 运行 LAMMPS-Studio.exe。内置 Node.js 和单进程 LAMMPS 10 Sep 2025。多进程计算请选择本机 MS-MPI 版。使用 Edge 或 Chrome。安装程序未签名，请核对 SHA256SUMS.txt。
+          Windows 10/11 x64 用户下载 Setup-x64.exe 安装，或解压 Portable-x64.zip 运行 LAMMPS-Studio.exe。内置 Node.js 及串行和并行 LAMMPS 10 Sep 2025。并行计算需安装 Microsoft MPI Runtime。新增圆台及试验性氩离子束，取消总体积限制。使用 Edge 或 Chrome。安装程序未签名，请核对 SHA256SUMS.txt。
 
-          For Windows x64 choose the installer or portable archive. Includes Node.js and a serial LAMMPS engine. Use a local MS-MPI build for parallel runs. This is an independent project, with separate Studio and LAMMPS source archives. Validate potentials and simulation settings for your own application." *.exe *.zip SHA256SUMS.txt
+          For Windows x64 choose the installer or portable archive. Includes Node.js and serial and parallel LAMMPS engines. Install Microsoft MPI Runtime for parallel runs. This is an independent project, with separate Studio and LAMMPS source archives. Validate potentials and simulation settings for your own application." *.exe *.zip SHA256SUMS.txt

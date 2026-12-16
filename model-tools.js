@@ -1,9 +1,9 @@
 // Physical project values are always in Å, independent of the editor display.
 function lengthFactor(key){
  if(p.lengthUnit!=='planes')return 1
- const isTool=['R','h','nose','span'].includes(key)
+ const isTool=['R','topRadius','bottomRadius','h','nose','span'].includes(key)
  if(!isTool&&!['L','topL','W','H','newton','fixed','bath'].includes(key))return 1
- const axis=['L','topL','R','nose'].includes(key)?0:['W','span'].includes(key)?1:2
+ const axis=['L','topL','R','topRadius','bottomRadius','nose'].includes(key)?0:['W','span'].includes(key)?1:2
  return layerSpacing(info.catalog.solids[isTool?p.tip:p.sub],cuts[isTool?'001':p.orient][axis])
 }
 function shown(key){return +(p[key]/lengthFactor(key)).toFixed(8)}
@@ -22,7 +22,7 @@ function materialFinder(){
  return '<details id="materialFinder"><summary>检索并添加材料</summary><input type="search" class="searchInput" id="findMat" placeholder="材料名、化学式或元素"><select id="chooseMat" class="searchInput"></select><label class="row" id="targetRole">填充至<select class="searchInput" id="chooseRole"><option value="sub">基底</option><option value="tip">磨粒</option></select></label><label class="row" id="targetMolecules">分子总数<input type="number" min="0" step="1" class="searchInput" id="molN" value="1"></label><button class="secondary" id="useMat">应用所选材料</button><p>固体材料指定磨粒或基底。分子数设置为 0 可移除该环境组分。</p></details>'
 }
 function setupFinder(){
- const liq={water:'水 · H₂O',peroxide:'过氧化氢 · H₂O₂',oxygen:'氧气 · O₂'}
+ const liq={argon:'氩离子 · Ar⁺ · Argon',water:'水 · H₂O',peroxide:'过氧化氢 · H₂O₂',oxygen:'氧气 · O₂'}
  const list=$('chooseMat')
  list.onchange=()=>{
   const wet=Object.hasOwn(liq,list.value)
@@ -41,11 +41,12 @@ function setupFinder(){
  $('findMat').oninput()
  $('useMat').onclick=()=>{
   const wet=Object.hasOwn(liq,list.value)
+  if(!wet&&p.argon>0&&$('chooseRole').value==='tip')return warn('请先将氩离子数设为 0')
   const el=$(wet?list.value:$('chooseRole').value)
   if(wet&&(!Number.isInteger($('molN').valueAsNumber)||$('molN').valueAsNumber<0))return warn('分子总数需为非负整数')
   el.value=wet?$('molN').value:list.value
   el.dispatchEvent(new Event('input'))
-  el.scrollIntoView({block:'center'})
+  ;($(el.id)||el).scrollIntoView({block:'center'})
  }
 }
 function modelTools(){
@@ -71,11 +72,11 @@ function refreshCatalog(){
  if(!$('potentialQuery'))return
  const query=$('potentialQuery').value.trim().toLowerCase().replaceAll('₂','2')
  const wet=p.water+p.oxygen+p.peroxide>0
- const elements=[...new Set([...atomsOf(d.solids[p.sub]),...atomsOf(d.solids[p.tip]),...(wet?['O']:[]),...(p.water+p.peroxide?['H']:[])])]
+ const elements=[...new Set([...atomsOf(d.solids[p.sub]),...(p.argon>0?[]:atomsOf(d.solids[p.tip])),...(wet?['O']:[]),...(p.water+p.peroxide?['H']:[])])]
  const all=d.potentials.filter(t=>[t.file,t.style,t.note,translateText(t.note||''),t.elements.join(' '),t.elements.includes('H')?'水 water H2O H2O2 过氧化氢 hydrogen peroxide 氧气 oxygen O2':'',t.file==='BNC.tersoff'?'cBN 立方氮化硼':''].join(' ').toLowerCase().replaceAll('₂','2').includes(query))
  const sel=$('potential')
  sel.replaceChildren(new Option('自动匹配','auto'))
- const ok=t=>t.available&&(!wet||t.style==='reaxff')&&elements.every(e=>t.elements.includes(e))
+ const ok=t=>(!p.argon||t.style==='tersoff')&&t.available&&(!wet||t.style==='reaxff')&&elements.every(e=>t.elements.includes(e))
  for(const t of d.potentials)if(all.includes(t)||p.potential===t.file){
   const opt=new Option(t.file+(ok(t)?t.manual?' · 试算':'':' · 不匹配'),t.file)
   opt.disabled=!ok(t);opt.title=t.note||t.elements.join('/');sel.add(opt)
@@ -90,7 +91,7 @@ function refreshCatalog(){
   list.append(row)
  }
  if(!all.length)list.textContent='无检索结果'
- $('potSummary').textContent='当前元素 '+elements.join(' / ')+' · '+all.filter(ok).length+' 个检索结果覆盖当前体系'
+ $('potSummary').textContent='当前元素 '+elements.join(' / ')+(p.argon?' + Ar⁺ (ZBL)':'')+' · '+all.filter(ok).length+' 个检索结果覆盖当前体系'
  $('axes').textContent=cuts[p.orient].map((v,i)=>'XYZ'[i]+' '+direction(v)).join('　')+'。Z 为顶面法向，X 为划擦方向。'
 }
 function pathNote(){

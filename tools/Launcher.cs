@@ -7,7 +7,7 @@ using System.Reflection;
 [assembly: AssemblyTitle("LAMMPS Studio")]
 [assembly: AssemblyCompany("xjtuwhy & GPT6.3")]
 [assembly: AssemblyProduct("LAMMPS Studio")]
-[assembly: AssemblyVersion("1.0.0.0")]
+[assembly: AssemblyVersion("1.1.0.0")]
 static class Launcher {
  static readonly string root = AppDomain.CurrentDomain.BaseDirectory;
  static readonly string node = Path.Combine(root, @"runtime\node\node.exe");
@@ -41,7 +41,7 @@ static class Launcher {
    });
    using(tray=new NotifyIcon()){
     tray.Icon=Icon.ExtractAssociatedIcon(Application.ExecutablePath);
-    tray.Text="LAMMPS Studio 1.0.0";tray.ContextMenuStrip=menu;tray.Visible=true;
+    tray.Text="LAMMPS Studio 1.1.0";tray.ContextMenuStrip=menu;tray.Visible=true;
     tray.DoubleClick+=(s,e)=>Start("server.js --app",false);
     bool busy=false;string error=null;
     server.OutputDataReceived+=(s,e)=>{if(e.Data=="BUSY")busy=true;};

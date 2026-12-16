@@ -38,7 +38,7 @@ function researchFields(mode,field,model,frames){
  if(isCN)html+=num('radius','近邻半径 / Å',radius,.05,.5)
  if(mode==='coord')html+=select('neighborType','配位种类',{all:'所有近邻',unlike:'异种原子',same:'同种原子'})+toggle('allNeighbors','包括磨粒与环境近邻')
  if(field==='flow')html+=num('motion','最小位移 / Å',.5,.1,0)
- if(field==='pile')html+=num('rise','最小隆起 / Å',0,.1,0)+num('band','轨迹带半宽 / Å',model.shape==='rounded'?model.span/2:model.R,.5,0)
+ if(field==='pile')html+=num('rise','最小隆起 / Å',0,.1,0)+num('band','轨迹带半宽 / Å',model.shape==='rounded'?model.span/2:model.shape==='frustum'?model.bottomRadius:model.R,.5,0)
  if(mode==='pile'||mode==='displacement')html+=toggle('vectors','显示位移箭头',field==='flow')+num('gain','箭头倍率',1,.5,.1)
  if(mode==='structure'){
   html+=num('rmsd','匹配上限 RMSD',.12,.01,.01)

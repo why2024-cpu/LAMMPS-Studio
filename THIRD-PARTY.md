@@ -4,9 +4,9 @@ The MIT license in LICENSE covers the original Studio workbench. Third-party sof
 
 ## Windows packages
 
-The installer and portable archive ship a separate serial lmp.exe built from upstream commit [9792f6a](https://github.com/lammps/lammps/tree/9792f6a9a32517780a8276c8ab201f17cae37d6b) without source edits. Download LAMMPS-10Sep2025-source.zip from the same release. Build commands are in .github/workflows/solver.yml. See runtime/lammps/LICENSE.txt and README.txt for LAMMPS terms and runtime/lammps/manifest.json for hashes. [LAMMPS license information](https://docs.lammps.org/Intro_opensource.html).
+The installer and portable archive ship two standalone executables (serial and MS-MPI) built from upstream commit [9792f6a](https://github.com/lammps/lammps/tree/9792f6a9a32517780a8276c8ab201f17cae37d6b) without source edits. Download LAMMPS-10Sep2025-source.zip from the same release. Build commands are in .github/workflows/solver.yml and .github/workflows/mpi.yml. See runtime/lammps/LICENSE.txt and README.txt for LAMMPS terms and runtime/lammps/manifest.json for hashes. [LAMMPS license information](https://docs.lammps.org/Intro_opensource.html).
 
-Node.js is included with its LICENSE and README.md under runtime/node. Windows and the web browser are provided by the user. Microsoft MPI is optional for locally installed parallel builds and is distributed separately. Studio source archives omit all runtime binaries.
+Node.js is included with its LICENSE and README.md under runtime/node. Windows and the web browser are provided by the user. Microsoft MPI is required for parallel runs. The optional runtime installer is downloaded directly from Microsoft after the user selects it. Studio source archives omit all runtime binaries.
 
 ## Material data
 
