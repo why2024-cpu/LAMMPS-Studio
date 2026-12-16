@@ -1,0 +1,16 @@
+{
+  "name": "lammps-scratch-studio",
+  "version": "1.0.0",
+  "description": "Desktop molecular dynamics workbench for nanoscratch and indentation",
+  "author": "xjtuwhy",
+  "contributors": ["xjtuwhy", "GPT6.3"],
+  "license": "MIT",
+  "private": true,
+  "engines": {"node": ">=22"},
+  "scripts": {
+    "start": "node server.js --app",
+    "test": "node units-test.js && node registry-test.js",
+    "test:solver": "node hybrid-test.js",
+    "test:ui": "node settings-ui-test.js && node units-ui-test.js"
+  }
+}

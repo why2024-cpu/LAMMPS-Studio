@@ -1,0 +1,45 @@
+const assert=require('node:assert/strict'),fs=require('fs'),os=require('os'),path=require('path'),cp=require('child_process')
+const {build,lmp,defaults}=require('./engine')
+const {frame,exportStats}=require('./results')
+const {analyze,sample,initialIsolates}=require('./connectivity')
+async function main(){
+ const atoms=[[0,1],[2,3],[3.9,4],[5.8,3],[7.8,3],[13,3],[11,0]].map(([z,l],i)=>[0,0,z,'Si',l,0,i+1,0])
+ const data={atoms,hasLayer:true},model={H:2},opt={graph:true,category:'detached',cutoff:2.1}
+ let s=analyze(data,model,opt)
+ assert.deepEqual([s.substrate,s.grain,s.detached,s.attached,s.loose,s.bulk],[5,1,3,2,1,2])
+ s=analyze(data,model,{...opt,height:true,min:0,max:5.8,category:'attached'})
+ assert.equal(s.selected,2)
+ assert.equal(s.above,2)
+ s=analyze(data,model,{...opt,height:true,category:'loose',exclude:true},null,initialIsolates(atoms,opt))
+ assert.equal(s.selected,0)
+ const bridgeAtoms=[[0,1],[1.9,0],[3.8,3],[5.7,4]].map(([z,l],i)=>[0,0,z,'Si',l,0,i+1,0])
+ assert.equal(analyze({atoms:bridgeAtoms,hasLayer:true},model,opt).attached,1)
+ assert.equal(analyze({atoms:bridgeAtoms,hasLayer:true},model,{...opt,bridge:true}).detached,0)
+ const many=Array.from({length:70005},(_,i)=>[0,0,i,'Si',3,0,i+1,0])
+ s=analyze({atoms:many,hasLayer:true},{H:70000},{height:true})
+ assert.equal(s.selected,4)
+ assert.equal(sample(many).filter(a=>a[7]).length,4)
+ const home=fs.mkdtempSync(path.join(os.tmpdir(),'reax-test-')),id='2026-01-01T00-00-00-000Z_run',cwd=path.join(home,id)
+ fs.mkdirSync(cwd)
+ const p={...defaults,L:23,W:20,H:12,newton:5,R:5,x:8,y:10,distance:.01,gap:3,depth:.1,relax:2,down:100000,speed:1000,every:5,tip:'Si',sub:'SiO2',water:3,oxygen:2,peroxide:1,dt:.2,shape:'block'}
+ const b=build(p)
+ for(let [k,v] of Object.entries({...b.files,'in.scratch':b.script,'project.json':JSON.stringify(p)}))fs.writeFileSync(path.join(cwd,k),v)
+ fs.copyFileSync(b.source,path.join(cwd,b.name))
+ cp.execFileSync(lmp,['-in','in.scratch'],{cwd,windowsHide:true})
+ const opts={graph:true,method:'bond',bo:.3,category:'detached',exclude:true}
+ const end=await frame(home,{id,opt:opts})
+ assert.equal(end.step,23);assert.equal(end.frames,6)
+ for(let index=0;index<end.frames;index++){
+  const d=await frame(home,{id,index,opt:opts})
+  assert(d.hasBonds);assert.equal(d.stats.counts[0],17)
+  assert.equal(d.stats.grain,76);assert.equal(d.stats.substrate,389)
+  assert.equal(d.stats.attached+d.stats.loose,d.stats.detached)
+  assert.equal(d.stats.detached+d.stats.bulk+d.stats.isolated,d.stats.substrate)
+ }
+ await assert.rejects(frame(home,{id,opt:{...opts,bo:.1}}),/下限/)
+ const saved=await exportStats(home,{id,opt:opts},()=>false)
+ assert.equal(fs.readFileSync(path.join(cwd,saved.filename),'utf8').split('\n').length,7)
+ console.log('PASS: anchored fragments, height, environment, sampling, wet ReaxFF frame matching, CSV',end.stats)
+}
+main().catch(e=>{console.error(e);process.exitCode=1})
+

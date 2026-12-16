@@ -1,0 +1,102 @@
+name: Windows release
+on:
+  workflow_dispatch:
+    inputs:
+      solver_run:
+        description: "Successful Build serial LAMMPS run from main"
+        required: true
+        default: '49731577172'
+  push:
+    branches: [main]
+    paths: ['.github/workflows/release.yml']
+permissions:
+  contents: read
+  actions: read
+concurrency: windows-release
+jobs:
+  windows:
+    runs-on: windows-2022
+    if: github.ref == 'refs/heads/main'
+    env:
+      SOLVER_RUN: ${{ inputs.solver_run || '49731577172' }}
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 24
+      - name: Verify solver provenance
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          if($env:SOLVER_RUN -notmatch '^\d+$'){throw 'Invalid run'}
+          $job=gh api "repos/$env:GITHUB_REPOSITORY/actions/runs/$env:SOLVER_RUN" | ConvertFrom-Json
+          if($job.path -ne '.github/workflows/solver.yml' -or $job.head_branch -ne 'main' -or $job.head_repository.full_name -ne $env:GITHUB_REPOSITORY -or $job.event -notin @('push','workflow_dispatch') -or $job.conclusion -ne 'success'){throw 'Unverified solver build'}
+      - uses: actions/download-artifact@v4
+        with:
+          name: studio-solver
+          run-id: ${{ env.SOLVER_RUN }}
+          github-token: ${{ github.token }}
+          path: build/solver
+      - name: Verify and test bundled engine
+        run: |
+          node tools/bundle.js (Resolve-Path build/solver/staging).Path
+          if ($LASTEXITCODE){throw 'Import failed'}
+          npm test
+          if ($LASTEXITCODE){throw 'Registry tests failed'}
+          node hybrid-test.js
+          if ($LASTEXITCODE){throw 'Calculation failed'}
+      - name: Build portable archive and test installer
+        shell: pwsh
+        run: |
+          $compiler=Join-Path ([Environment]::GetFolderPath('ProgramFilesX86')) 'Inno Setup 6/ISCC.exe'
+          if(!(Test-Path $compiler)){choco install innosetup --version=6.4.3 -y --no-progress}
+          $nodeHome=Split-Path (Get-Command node.exe).Source
+          if(!(Test-Path "$nodeHome/LICENSE") -or !(Test-Path "$nodeHome/README.md")){
+            $v=node --version
+            $archive="node-$v-win-x64.zip"
+            $base="https://nodejs.org/dist/$v"
+            $checks=(Invoke-RestMethod "$base/SHASUMS256.txt") -split "\n"
+            $hash=($checks | Where-Object { $_.Trim().EndsWith(" $archive") }) -split ' '
+            Invoke-WebRequest "$base/$archive" -OutFile "build/$archive"
+            if((Get-FileHash "build/$archive").Hash -ne $hash[0]){throw 'Node checksum mismatch'}
+            [IO.Compression.ZipFile]::ExtractToDirectory((Resolve-Path "build/$archive").Path,(Resolve-Path build).Path)
+            $nodeHome=(Resolve-Path "build/node-$v-win-x64").Path
+          }
+          ./tools/windows.ps1 -NodeHome $nodeHome
+          Copy-Item build/solver/LAMMPS-10Sep2025-source.zip dist/
+          Get-ChildItem dist -File | Where-Object Extension -in '.exe','.zip' | ForEach-Object { (Get-FileHash $_.FullName).Hash.ToLower()+'  '+$_.Name } | Set-Content -Path dist/SHA256SUMS.txt -Encoding ascii
+      - uses: actions/upload-artifact@v4
+        with:
+          name: windows-packages
+          path: |
+            dist/*.exe
+            dist/*.zip
+            dist/SHA256SUMS.txt
+          compression-level: 0
+  publish:
+    needs: windows
+    if: github.repository == 'why2024-cpu/LAMMPS-Studio' && github.ref == 'refs/heads/main'
+    permissions:
+      contents: write
+      actions: read
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/download-artifact@v4
+        with:
+          name: windows-packages
+          path: dist
+      - name: Publish tested assets
+        env:
+          GH_TOKEN: ${{ github.token }}
+        shell: bash
+        run: |
+          set -eu
+          cd dist
+          sha256sum -c SHA256SUMS.txt
+          gh release create v1.0.0 --repo "$GITHUB_REPOSITORY" --target "$GITHUB_SHA" --title "LAMMPS Studio 1.0.0 · Windows x64" --notes "中文版 / English · xjtuwhy & GPT6.3
+
+          Windows 10/11 x64 用户下载 Setup-x64.exe 安装，或解压 Portable-x64.zip 运行 LAMMPS-Studio.exe。内置 Node.js 和单进程 LAMMPS 10 Sep 2025。多进程计算请选择本机 MS-MPI 版。使用 Edge 或 Chrome。安装程序未签名，请核对 SHA256SUMS.txt。
+
+          For Windows x64 choose the installer or portable archive. Includes Node.js and a serial LAMMPS engine. Use a local MS-MPI build for parallel runs. This is an independent project, with separate Studio and LAMMPS source archives. Validate potentials and simulation settings for your own application." *.exe *.zip SHA256SUMS.txt

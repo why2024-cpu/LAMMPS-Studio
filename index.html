@@ -1,0 +1,36 @@
+<!doctype html><html lang="zh-CN"><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<link rel="icon" sizes="any" href="/assets/studio.ico"><title>LAMMPS Studio 1.0.0 · 纳米划擦</title><link rel="stylesheet" href="style.css"><link rel="stylesheet" href="settings.css">
+<body class="starting">
+<div id="startPage">
+ <div class="startCard">
+  <div class="welcome">
+   <div class="startBrand"><img src="/assets/studio.webp" alt="" width="53"> LAMMPS Studio</div>
+   <h1>纳米划擦与压痕</h1><p>分子动力学仿真工作台</p>
+   <img class="startIllustration" src="/assets/studio.webp" alt="LAMMPS Studio">
+   <div id="startNote">正在读取工作区…</div>
+  </div>
+  <div class="startChoices">
+   <div class="startTitle">开始 <div class="startTools"><button id="startSettings">⚙ 设置 / Settings</button><button id="startAbout">关于</button></div></div>
+   <div class="solverCard"><div class="solverHead"><b>求解器</b><button id="solverDetails">配置与检测</button></div>
+   <div class="solverModes"><button id="bundledChoice" disabled>内置 LAMMPS</button><button id="localChoice" disabled>本机配置</button></div>
+   <div id="solverSummary" role="status">正在检查求解器…</div></div>
+   <button id="resume" hidden class="primary">返回运行中的任务</button>
+   <button id="startNew" class="primary" disabled><span>＋</span> 新建工程</button>
+   <button id="startOpen" class="secondary" disabled><span>↗</span> 打开工程</button>
+   <h3>最近保存</h3><div id="recent"></div>
+  </div>
+ </div>
+</div>
+<header><img src="/assets/studio.webp" width="47" alt=""><strong>LAMMPS <i>Studio</i></strong><span id="projectCaption"></span><div class="grow"></div><button id="settingsButton">⚙ 设置</button><button id="newProject">新建工程</button><button id="load">打开工程</button><input hidden type="file" id="file" accept=".json"><button id="save">保存工程</button><button id="script">〈/〉 输入脚本</button><button class="accent" id="go">▶　计算</button></header>
+<main>
+<aside><h4>仿真流程</h4><nav></nav><hr><h4>模型树　 <small>2</small></h4><div id="tree"></div><div class="grow"></div><div id="engine"></div></aside>
+<section>
+<div class="toolbar"><div class="switch"><button id="solid" class="on">实体</button><button id="atom">原子</button></div><div class="grow"></div><button id="boxView" aria-pressed="false" title="显示计算域和实际边界">计算域</button><button id="iso">等轴测</button><button id="front">前视</button><button id="topview">俯视</button><button id="fit">适应窗口</button></div>
+<div id="stage"><canvas></canvas><div id="label"></div><div id="legend"></div><div id="boxLabel" hidden></div><small id="help">左键旋转　·　右键平移　·　滚轮缩放</small></div>
+<div id="summary"></div>
+</section>
+<article><h2 id="title"></h2><div id="fields"></div><div id="foot"><div id="msg"></div><button id="next" class="primary"></button></div></article></main>
+<footer><span id="state">●　就绪</span><span id="status"></span><div class="grow"></div><button id="folder">打开结果目录 ↗</button><span id="footerUnits">Å　/　fs　/　m·s⁻¹</span></footer>
+<dialog><div class="toolbar"><b id="heading"></b><div class="grow"></div><button id="close">关闭 ×</button></div><pre id="code"></pre></dialog>
+<dialog id="studioDialog" class="studioDialog"></dialog>
+<script src="crystal.js"></script><script src="domain.js"></script><script src="geometry.js"></script><script src="view.js"></script><script src="units.js"></script><script src="unit-panel.js"></script><script src="curve.js"></script><script src="research.js"></script><script src="analysis.js"></script><script src="model-tools.js"></script><script src="workspace.js"></script><script src="publication.js"></script><script src="ui.js"></script><script src="language.js"></script><script src="settings.js"></script><script src="start.js"></script></body></html>

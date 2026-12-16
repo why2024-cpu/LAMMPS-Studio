@@ -1,0 +1,16 @@
+/runs/
+/projects/
+/runtime/
+/.studio/
+/dist/
+/node_modules/
+*.zip
+/*.png
+/potentials/reaxff.si_o_h
+/复跑核验.md
+*.log
+*.tmp
+*.local.json
+/build/
+/icon-source/
+/LAMMPS-Studio.exe

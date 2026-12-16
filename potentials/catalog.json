@@ -1,0 +1,144 @@
+{
+  "mass": {
+    "Si": 28.0855,
+    "C": 12.011,
+    "O": 15.999,
+    "H": 1.008,
+    "B": 10.81,
+    "N": 14.007
+  },
+  "solids": {
+    "Si": {
+      "label": "Si · 单晶硅",
+      "element": "Si",
+      "lattice": "diamond",
+      "a": 5.431
+    },
+    "C": {
+      "label": "C · 金刚石",
+      "element": "C",
+      "lattice": "diamond",
+      "a": 3.567
+    },
+    "SiC": {
+      "label": "3C-SiC · 碳化硅",
+      "element": "Si",
+      "lattice": "zincblende",
+      "a": 4.3596
+    },
+    "SiO2": {
+      "label": "SiO₂ · β 方石英",
+      "element": "Si",
+      "lattice": "silica",
+      "a": 7.16
+    },
+    "cBN": {
+      "label": "cBN · 立方氮化硼",
+      "element": "B",
+      "second": "N",
+      "lattice": "zincblende",
+      "a": 3.615
+    }
+  },
+  "potentials": [
+    {
+      "file": "SiC.tersoff",
+      "style": "tersoff",
+      "elements": [
+        "Si",
+        "C"
+      ],
+      "note": "单晶硅 / 金刚石 / 碳化硅 · Tersoff 1989"
+    },
+    {
+      "file": "SiO.tersoff",
+      "style": "tersoff",
+      "elements": [
+        "Si",
+        "O"
+      ],
+      "note": "Si / O · 二氧化硅"
+    },
+    {
+      "file": "reaxff.si_o_h",
+      "style": "reaxff",
+      "elements": [
+        "Si",
+        "O",
+        "H"
+      ],
+      "note": "单晶硅 / 二氧化硅 / 水 / 氧气 / 过氧化氢 · 反应路径待标定"
+    },
+    {
+      "file": "Si.tersoff",
+      "elements": [
+        "Si"
+      ],
+      "style": "tersoff",
+      "note": "Si 单晶硅 · Tersoff 1988",
+      "manual": false
+    },
+    {
+      "file": "SiC_1989.tersoff",
+      "elements": [
+        "Si",
+        "C"
+      ],
+      "style": "tersoff",
+      "note": "Si / 金刚石 / 碳化硅 · Tersoff 1989",
+      "manual": false
+    },
+    {
+      "file": "SiC_1990.tersoff",
+      "elements": [
+        "Si",
+        "C"
+      ],
+      "style": "tersoff",
+      "note": "Si / 金刚石 / 碳化硅 · Tersoff 1990",
+      "manual": false
+    },
+    {
+      "file": "SiC_1994.tersoff",
+      "elements": [
+        "Si",
+        "C"
+      ],
+      "style": "tersoff",
+      "note": "Si / 金刚石 / 碳化硅 · Tersoff 1994",
+      "manual": false
+    },
+    {
+      "file": "SiC_Erhart-Albe.tersoff",
+      "elements": [
+        "Si",
+        "C"
+      ],
+      "style": "tersoff",
+      "note": "Si / 金刚石 / 碳化硅 · Erhart–Albe 2005",
+      "manual": false
+    },
+    {
+      "file": "BNC.tersoff",
+      "elements": [
+        "B",
+        "N",
+        "C"
+      ],
+      "style": "tersoff",
+      "note": "B / N / C · 面向二维 BN–C，未验证立方氮化硼体相与界面，仅手动试算",
+      "manual": true
+    },
+    {
+      "file": "ffield.reax.cho",
+      "elements": [
+        "C",
+        "H",
+        "O"
+      ],
+      "style": "reaxff",
+      "note": "金刚石 / 水 / 过氧化氢 / 氧气 · 燃烧参数，未经液相界面验证，仅手动试算",
+      "manual": true
+    }
+  ]
+}
