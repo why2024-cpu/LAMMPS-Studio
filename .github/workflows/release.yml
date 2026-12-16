@@ -86,6 +86,9 @@ jobs:
             [IO.Compression.ZipFile]::ExtractToDirectory((Resolve-Path "build/$archive").Path,(Resolve-Path build).Path)
             $nodeHome=(Resolve-Path "build/node-$v-win-x64").Path
           }
+          if(!(Test-Path -LiteralPath "$env:RUNNER_TEMP/msmpisetup.exe")){
+            Invoke-WebRequest 'https://download.microsoft.com/download/7/2/7/72731ebb-b63c-4170-ade7-836966263a8f/msmpisetup.exe' -OutFile "$env:RUNNER_TEMP/msmpisetup.exe"
+          }
           ./tools/windows.ps1 -NodeHome $nodeHome
           Copy-Item build/solver/LAMMPS-10Sep2025-source.zip dist/
           Get-ChildItem dist -File | Where-Object Extension -in '.exe','.zip' | ForEach-Object { (Get-FileHash $_.FullName).Hash.ToLower()+'  '+$_.Name } | Set-Content -Path dist/SHA256SUMS.txt -Encoding ascii

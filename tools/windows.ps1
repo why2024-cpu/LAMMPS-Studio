@@ -16,7 +16,16 @@ $target=Join-Path (Get-Location) 'build/portable'
 $iscc=Join-Path $env:ProgramFiles 'Inno Setup 6\ISCC.exe'
 if(!(Test-Path $iscc)){$iscc=Join-Path ([Environment]::GetFolderPath('ProgramFilesX86')) 'Inno Setup 6\ISCC.exe'}
 if(!(Test-Path $iscc)){$iscc=(Get-Command ISCC.exe -ErrorAction Stop).Source}
-& $iscc /Qp tools\Studio.iss
+$argsISCC=@('/Qp')
+if($env:RUNNER_TEMP -and (Test-Path -LiteralPath 'runtime/lammps-mpi/bin/lmp.exe')){
+ $runtimeInstaller=Join-Path $env:RUNNER_TEMP 'msmpisetup.exe'
+ $sig=Get-AuthenticodeSignature -LiteralPath $runtimeInstaller
+ if($sig.Status -ne 'Valid' -or $sig.SignerCertificate.Subject -notmatch '(^|, )O=Microsoft Corporation(,|$)'){throw 'Invalid Microsoft signature'}
+ $digest=(Get-FileHash -LiteralPath $runtimeInstaller -Algorithm SHA256).Hash.ToLower()
+ Write-Output "Microsoft MPI verified $digest"
+ $argsISCC+="/DMPISHA=$digest"
+}
+& $iscc @argsISCC tools\Studio.iss
 if($LASTEXITCODE){throw 'Installer compilation failed'}
 if($env:GITHUB_ACTIONS -ne 'true'){return}
 function Test-StudioPackage([string]$location){

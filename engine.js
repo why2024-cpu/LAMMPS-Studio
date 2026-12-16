@@ -37,7 +37,7 @@ function build(input,preview=false){
  for(let [k,v] of Object.entries(defaults))if(typeof v==='number')check(Number.isFinite(p[k])&&(k==='vz'?p[k]>=-1e8:p[k]>=0)&&p[k]<=1e8,'参数超出范围 · '+k)
  check(['scratch','indent'].includes(p.operation)&&['full','light'].includes(p.output)&&Number.isInteger(p.hold),'请检查工况、输出模式和保载步数')
  const indent=p.operation==='indent',full=p.output==='full'
- if(indent){p.distance=0;check(p.unload>0,'卸载速度必须大于零')}
+ if(indent&&p.argon===0){p.distance=0;check(p.unload>0,'卸载速度必须大于零')}
  const {shape,base,L,W,H,R,h,x,y,gap,depth,speed,down,distance,sub,tip,temp,dt,relax,every,cpu}=p
  check(['block','cylinder','wedge'].includes(base)&&['sphere','cone','frustum','cylinder','block','rounded'].includes(shape)&&[sub,tip].every(m=>typeof m==='string'&&Object.hasOwn(solids,m)),'模型类型无效')
  check([cpu,relax,every,p.water,p.oxygen,p.peroxide].every(Number.isInteger)&&cpu>=1&&cpu<=cores&&every>=1,'检查进程数、步数和分子数，需为整数')
