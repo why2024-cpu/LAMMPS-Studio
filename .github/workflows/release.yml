@@ -7,7 +7,7 @@ on:
         required: true
         default: '49731577172'
   push:
-    branches: [main, development/1.1.0]
+    branches: [main, development/1.2.0]
     paths: ['.github/workflows/release.yml', 'tools/Studio.iss', 'studio.config.json']
 permissions:
   contents: read
@@ -16,7 +16,7 @@ concurrency: windows-release
 jobs:
   windows:
     runs-on: windows-2022
-    if: github.ref == 'refs/heads/main' || github.ref == 'refs/heads/development/1.1.0'
+    if: github.ref == 'refs/heads/main' || github.ref == 'refs/heads/development/1.2.0'
     env:
       SOLVER_RUN: ${{ inputs.solver_run || '49731577172' }}
     steps:
@@ -120,8 +120,8 @@ jobs:
           set -eu
           cd dist
           sha256sum -c SHA256SUMS.txt
-          gh release create v1.1.0 --repo "$GITHUB_REPOSITORY" --target "$GITHUB_SHA" --title "LAMMPS Studio 1.1.0 · Windows x64" --notes "中文版 / English · xjtuwhy & GPT6.3
+          gh release create v1.2.0 --repo "$GITHUB_REPOSITORY" --target "$GITHUB_SHA" --title "LAMMPS Studio 1.2.0 · Windows x64" --notes "中文版 / English · xjtuwhy & GPT6.3
 
-          Windows 10/11 x64 用户下载 Setup-x64.exe 安装，或解压 Portable-x64.zip 运行 LAMMPS-Studio.exe。内置 Node.js 及串行和并行 LAMMPS 10 Sep 2025。并行计算需安装 Microsoft MPI Runtime。新增圆台及试验性氩离子束，取消总体积限制。使用 Edge 或 Chrome。安装程序未签名，请核对 SHA256SUMS.txt。
+          Windows 10/11 x64 用户下载 Setup-x64.exe 安装，或解压 Portable-x64.zip 运行 LAMMPS-Studio.exe。内置 Node.js 及串行和并行 LAMMPS 10 Sep 2025。并行计算需安装 Microsoft MPI Runtime。新增可选 DeepSeek 助手，用户确认后在本地执行模型修改与结果分析。使用 Edge 或 Chrome。安装程序未签名，请核对 SHA256SUMS.txt。
 
-          For Windows x64 choose the installer or portable archive. Includes Node.js and serial and parallel LAMMPS engines. Install Microsoft MPI Runtime for parallel runs. This is an independent project, with separate Studio and LAMMPS source archives. Validate potentials and simulation settings for your own application." *.exe *.zip SHA256SUMS.txt
+          For Windows x64 choose the installer or portable archive. Optional DeepSeek assistant with reviewed local actions. Includes Node.js and serial and parallel LAMMPS engines. Install Microsoft MPI Runtime for parallel runs. This is an independent project, with separate Studio and LAMMPS source archives. Validate potentials and simulation settings for your own application." *.exe *.zip SHA256SUMS.txt

@@ -18,6 +18,7 @@ function enterProject(name){
  $('load').disabled=false
 }
 function resetEditor(name){
+ studioAssistant.reset()
  leaveResults()
  resetWorkspace()
  clearTimeout(timer);activeRevision=null;job={state:'idle',log:'',step:0};busy=false

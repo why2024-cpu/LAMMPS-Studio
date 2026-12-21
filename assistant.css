@@ -1,0 +1,30 @@
+#openAssistant{border:1px solid #54779a;color:#c5e4ff;white-space:nowrap}
+#openAssistant[aria-expanded=true]{background:#225fbd;color:white}
+#assistantPanel[hidden],#assistantPanel [hidden]{display:none}
+#assistantPanel{position:fixed;z-index:14;top:72px;right:14px;bottom:44px;width:min(395px,90vw);max-height:790px;display:flex;flex-direction:column;overflow:hidden;background:#fff;border:1px solid #cad8ea;border-radius:14px;box-shadow:0 14px 52px #172e5338;line-height:1.55;--soft:#f1f6fd;--muted:#576e8c}
+.dsTop,.dsActions{display:flex;align-items:center;gap:6px}
+.dsTop{background:#152e51;color:white;padding:9px 12px}
+.dsTop b{font-size:16px}.dsTop span{font-size:11px;color:#bbdaf8;flex:1}
+.dsTop button{padding:4px 8px}#dsClose{font-size:20px}
+#dsLog{flex:1;overflow:auto;padding:12px 16px;min-height:64px;overscroll-behavior:contain}
+#dsLog p,#dsConfig p{font-size:13px;margin:4px 0 12px}
+#dsExamples{display:grid;gap:6px;margin-bottom:16px}
+#dsExamples button{color:var(--blue);border:1px solid var(--line);font-size:13px;text-align:left;line-height:1.5}
+.dsMessage,#dsChanges{white-space:pre-wrap;overflow-wrap:anywhere}
+.dsMessage{margin:8px 0;padding:10px 13px;border-radius:12px;background:var(--soft)}
+.dsMessage.user{background:#175ecc;color:white;margin-left:26px}
+#dsPlan{padding:12px 15px;border-top:1px solid var(--line);background:var(--soft);overflow:auto;max-height:42%}
+#dsChanges{margin:6px 0 10px;font-size:13px;font-variant-numeric:tabular-nums}
+#dsNotice:not(:empty){padding:6px 16px;font-size:13px;color:var(--blue);max-height:80px;overflow:auto}
+.dsBottom{padding:10px 14px 12px;border-top:1px solid var(--line)}
+.dsBottom textarea{font:inherit;width:100%;resize:vertical;min-height:52px;max-height:125px;border:1px solid var(--line);border-radius:9px;color:inherit;background:transparent;padding:9px}
+.dsBottom small{display:block;font-size:11px;color:var(--muted);margin:2px 0 6px}
+.dsActions button.primary{background:#155fcd;color:white;width:auto;margin:0;padding:7px 18px}
+#dsConfig label{display:grid;grid-template-columns:100px 1fr;align-items:center;gap:8px;margin-bottom:10px}
+#dsConfig :is(select,input){min-width:0;width:100%;border:1px solid var(--line)}
+#dsConfig h3{font-size:16px}#dsConfig #dsState,#dsConfig #dsTestState{color:var(--blue)}
+#dsConfig .dsActions{flex-wrap:wrap}
+body[data-style=dark] #assistantPanel{background:#17283c;color:#e0eaf8;--soft:#213a55;--muted:#aec4de;border-color:var(--line)}
+@media(max-width:1340px){header #projectCaption{display:none}header{gap:4px}header button{padding:7px}}
+@media(max-width:1100px){header strong,header img{display:none}header button{font-size:13px}}
+@media(max-height:660px){#assistantPanel{top:64px;bottom:6px}.dsBottom textarea{height:54px}}

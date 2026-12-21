@@ -12,5 +12,7 @@
 *.tmp
 *.local.json
 /build/
+.env
+.env.*
 /icon-source/
 /LAMMPS-Studio.exe

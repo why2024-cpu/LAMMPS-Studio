@@ -2,6 +2,12 @@
 
 The workbench is plain JavaScript running in a local Node process and a browser window. No npm dependencies are needed for normal operation. Use Node 22+ on Windows x64. Run npm start, npm test and, with Chrome and Playwright available, npm run test:ui. Keep solver runs in a writable local workspace. Report the Studio and solver versions, a minimal model, reproduction steps and expected results. Never commit unpublished project data or local paths.
 
+## DeepSeek adapter
+
+The local workbench posts JSON to /deepseek with the matching loopback Origin and X-Studio-Client set to assistant. The client supplies the request, model, current parameters and compact statistics. The server adds its own solver status and catalog. It sends outbound requests only to https://api.deepseek.com/chat/completions, with redirects disabled. Keys may be entered per window or supplied through DEEPSEEK_API_KEY before startup. Do not put a key in source files or projects.
+
+The adapter returns either an answer or one validated proposal. Preview and approval occur in assistant.js. To extend it, update the module guide, schema and validation in deepseek.js, then bind a reviewed action to a workbench operation. Never run arbitrary model-generated code. Run node deepseek-test.js for offline contract tests and node deepseek-ui-test.js with Playwright, Chrome and a bundled engine for end-to-end testing. The tests simulate provider responses.
+
 ## Extension points
 
 | Component | Files | Contract |

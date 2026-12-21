@@ -104,6 +104,7 @@ function environment(s){
  for(const k of Object.keys(env))if(/^(PATH|PYTHONHOME|PYTHONPATH|LAMMPS_PLUGIN_PATH|LAMMPSHOME|LAMMPS_HOME)$/i.test(k))delete env[k]
  const base=process.env.SystemRoot||'C:\\Windows'
  env.PATH=[path.dirname(s.lmp),...(s.mpi?[path.dirname(s.mpi)]:[]),path.join(base,'System32'),base,...(s.mode==='local'?folders:[])].join(path.delimiter)
+ delete env.DEEPSEEK_API_KEY
  return env
 }
 function parseHelp(help){

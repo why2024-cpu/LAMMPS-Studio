@@ -135,8 +135,8 @@ function aboutSection(){
 }
 function settingsWindow(section='appearance',requested){
  if(!info)return
- pop('设置','<div class="prefTabs"><button id="appearanceTab">界面 / UI</button><button id="solverTab">求解器</button><button id="aboutTab">关于</button></div><div id="prefContent"></div>')
- const tabs={appearance:appearanceSection,solver:()=>solverSection(requested),about:aboutSection}
+ pop('设置','<div class="prefTabs"><button id="appearanceTab">界面 / UI</button><button id="solverTab">求解器</button><button id="deepseekTab" translate="no">DeepSeek</button><button id="aboutTab">关于</button></div><div id="prefContent"></div>')
+ const tabs={deepseek:studioAssistant.settings,appearance:appearanceSection,solver:()=>solverSection(requested),about:aboutSection}
  const pick=key=>{
   feedback('')
   for(const k of Object.keys(tabs))$(k+'Tab').classList.toggle('on',k===key)

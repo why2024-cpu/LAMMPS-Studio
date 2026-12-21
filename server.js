@@ -67,6 +67,7 @@ function launch(p,mode){
   if(job.state==='error')job.log+='\n退出码 '+code+' · 请检查上方报错和任务目录中的 log.lammps。'
  })
 }
+let planning=false
 const server=http.createServer(async(req,res)=>{
  function send(data,status=200,type='application/json'){res.writeHead(status,{'Content-Type':type+'; charset=utf-8','Cache-Control':'no-store','X-Content-Type-Options':'nosniff'});res.end(type==='application/json'?JSON.stringify(data):data)}
  try{
@@ -78,7 +79,7 @@ const server=http.createServer(async(req,res)=>{
    return res.end(bytes)
   }
   if(url==='/health'&&req.method==='GET')return send({service:'LAMMPS Studio',version:runtime.publicInfo().versionStudio})
-  if(['/','/ui.js','/view.js','/style.css','/geometry.js','/model-tools.js','/workspace.js','/publication.js','/crystal.js','/domain.js','/analysis.js','/research.js','/units.js','/unit-panel.js','/start.js','/settings.js','/language.js','/settings.css','/curve.js'].includes(url))return send(fs.readFileSync(path.join(__dirname,url==='/'?'index.html':url)),200,url==='/'?'text/html':url.endsWith('js')?'text/javascript':'text/css')
+  if(['/','/ui.js','/view.js','/style.css','/geometry.js','/model-tools.js','/workspace.js','/publication.js','/crystal.js','/domain.js','/analysis.js','/research.js','/units.js','/unit-panel.js','/start.js','/settings.js','/language.js','/settings.css','/curve.js','/assistant.js','/assistant.css'].includes(url))return send(fs.readFileSync(path.join(__dirname,url==='/'?'index.html':url)),200,url==='/'?'text/html':url.endsWith('js')?'text/javascript':'text/css')
   if(req.method==='POST'&&req.headers['content-type']==='application/octet-stream'&&url.startsWith('/media/')){
    const [,,id,kind]=url.split('/')
    if(locked.has(id))throw Error('此任务正在保存')
@@ -86,14 +87,28 @@ const server=http.createServer(async(req,res)=>{
    try{return send(await storage.media(home,id,kind,req))}finally{locked.delete(id)}
   }
   if(req.method!=='POST'||req.headers['content-type']!=='application/json')throw Error('Invalid request')
+  if(req instanceof http.IncomingMessage)req.setEncoding('utf8')
   let raw='';for await(const chunk of req){raw+=chunk;if(raw.length>262144)throw Error('参数过长')}
   let p=JSON.parse(raw)
+  if(url==='/deepseek'){
+   if(req.headers.origin!=='http://'+host||req.headers['x-studio-client']!=='assistant')throw Error('Studio origin required')
+   if(planning)throw Error('DeepSeek 正在处理请求 / Already processing')
+   const controller=new AbortController()
+   res.once('close',()=>controller.abort())
+   planning=true
+   try{
+    await runtime.initialize()
+    const reply=await require('./deepseek').request(p,runtime.publicInfo(),job,controller.signal)
+    if(!res.destroyed)return send(reply)
+    return
+   }finally{planning=false}
+  }
   if(url==='/preferences')return send(runtime.configure(p))
   if(url==='/solvers')return send(runtime.discover(p.path))
   if(url==='/solver')return send(await runtime.select(p,()=>!!child))
   if(url==='/info'){
    await runtime.initialize()
-   return send({catalog:readCatalog(),defaults,...runtime.publicInfo()})
+   return send({hasDeepSeekKey:!!process.env.DEEPSEEK_API_KEY,catalog:readCatalog(),defaults,...runtime.publicInfo()})
   }
   if(url==='/savedAtoms'){
    if(!/^[0-9TZ-]+_fill$/.test(p.id))throw Error('填充项目无效')

@@ -1,9 +1,11 @@
+let assistantAnalysis
 let auditController,exportController,requestNo=0,playing=false,playTimer,playEpoch=0,debounce,exportEpoch=0
 function stopPlaying(){
  playing=false;playEpoch++;clearTimeout(playTimer)
  if($('play'))$('play').textContent='▶ 播放'
 }
 function leaveResults(){
+ assistantAnalysis=null
  auditController?.abort()
  requestNo++;exportController?.abort();exportEpoch++;clearTimeout(debounce);stopPlaying();resultMode=false;resultFrame=null
  display={color:'element',size:1,visible:'all'}
@@ -163,9 +165,42 @@ async function results(){
   }
   $('csvNote').textContent='';$('fields').scrollTop=0
   bindUnitFields()
-  if(state){applyView(state);panels()}
+  if(state){
+   if(state.command)for(const k of Object.keys(state.values)){
+    const el=$(k)
+    if(!el||!el.closest('#fields')||advanced&&el.closest('#removal'))throw Error('此分析项不支持 / Unsupported filter · '+k)
+   }
+   applyView(state);panels()
+  }
   unitLabels()
   return loadFrame(state?Math.min(state.index,sourceFrames-1):+range.value)
+ }
+ assistantAnalysis=async c=>{
+  if(!resultFrame||!resultFrame.hasLayer)throw Error('请选中带分层的轨迹 / Select a layered trajectory')
+  halt()
+  const frame=c.frame===-1?resultFrame.frames:c.frame??resultFrame.index+1
+  if(frame>resultFrame.frames||(c.filters?.reference||1)>resultFrame.frames)throw Error('帧号超出范围 / Frame out of range')
+  const index=frame-1
+  if(c.action==='analyze'){
+   const f=c.filters||{}
+   if(f.species&&![...$('species').options].some(o=>o.value===f.species))throw Error('基底没有此元素 / Element absent')
+   if(f.method==='bond'&&!resultFrame.hasBonds&&index===resultFrame.index)throw Error('无键级 / No bond orders')
+   const values={species:'all',exclude:true,...(c.mode==='removal'?{heightOn:false,graphOn:false,low:0,high:'',ref:'model',category:'detached',method:'distance',bo:.3,cutoff:'',bridge:false,scale:1}:{}),...f}
+   captureView()
+   $('module').value=c.mode
+   if(!await setModule(c.field,{command:true,index,values}))throw Error($('msg').textContent||'Frame unavailable')
+  }else if(index!==resultFrame.index&&!await loadFrame(index))throw Error($('msg').textContent||'Frame unavailable')
+  const style=c.style||{}
+  if(style.units){$('unitPreset').value=style.units;$('unitPreset').onchange()}
+  for(const [k,v] of Object.entries(style)){
+   if(k==='units')continue
+   const el=$(k)
+   if(el.type==='checkbox')el.checked=v
+   else el.value=v
+   el.oninput()
+  }
+  captureView()
+  return {frame:resultFrame.index+1,selected:resultFrame.stats.selected,atoms:resultFrame.count}
  }
  $('module').onchange=()=>{
   captureView()

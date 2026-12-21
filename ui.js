@@ -96,8 +96,10 @@ function render(n){
  $('next').onclick=()=>{if(document.querySelector('#fields :invalid')&&page<4){warn('请检查参数');return}
  if(n<4)render(n+1);else if(n===5)render(4);else if(busy)api('stop').then(track).catch(warn);else launch('run')}
  $('fields').scrollTop=0
- if(n===5){revision++;warn('');results().catch(warn);draw()}else update()
+ let ready
+ if(n===5){revision++;warn('');ready=results().catch(warn);draw()}else ready=update()
  paint()
+ return ready
 }
 async function update(){
  const id=++revision
@@ -159,16 +161,17 @@ function paint(){
  $('log').textContent=job.log||'等待任务提交…';$('log').scrollTop=$('log').scrollHeight
 
 }
-async function launch(kind){
+async function launch(kind,report=false){
  try{
-  if(busy||document.querySelector('#fields :invalid'))return
+  if(busy||document.querySelector('#fields :invalid')){if(report)throw Error('请检查任务状态和参数 / Check job and parameters');return}
   activeRevision=JSON.stringify(p)
   const j=await api(kind,p)
   if(kind==='run'){linkedId=j.id;preferred=j.id;preparedId=null}
   if(kind==='fill'||kind==='export')preparedId=j.id
   if(kind!=='fill'&&page!==4)render(4)
   await track(j)
- }catch(e){warn(e)}
+  return j
+ }catch(e){if(report)throw e;warn(e)}
 }
 async function track(j){
  clearTimeout(timer);job=j;busy=j.state==='running';paint()
